@@ -1,117 +1,46 @@
-# Aqua Security Trivy Premium GitHub Actions Demo
+# Trivy Premium in GitHub Actions: examples
 
-This repository demonstrates how to integrate Aqua Security's Trivy Premium into GitHub Actions workflows. It provides three implementation approaches: the Trivy Premium action, Docker-based and CLI-based scanning.
+Three ways to scan a container image with Aqua Security's Trivy Premium from a
+GitHub Actions workflow. Each workflow builds the image from the `Dockerfile`,
+scans it, and registers it in Aqua if it complies with your assurance policies.
 
-## Overview
+| Workflow | How it scans |
+| --- | --- |
+| [`trivy-action-scan.yml`](.github/workflows/trivy-action-scan.yml) | The [Trivy Premium action](https://github.com/andreazorzetto/trivy-premium-action). It handles the registry login, the scan and the SARIF upload to the Security tab. Start here. |
+| [`trivy-docker-scan.yml`](.github/workflows/trivy-docker-scan.yml) | The scanner image, with `docker run` |
+| [`trivy-cli-scan.yml`](.github/workflows/trivy-cli-scan.yml) | The scanner binary, downloaded in the job |
 
-The workflows in this repository scan Docker images for vulnerabilities and compliance issues using Aqua's Trivy Premium, then register compliant images with your Aqua platform.
+The demo image includes dependencies with known vulnerabilities, so expect the
+scan to fail when your policies block them. That is the demo working.
 
-### Available Workflows
+## Setup
 
-1. **Trivy Premium Action** (`.github/workflows/trivy-action-scan.yml`)
-   - Uses [`andreazorzetto/trivy-premium-action@v2`](https://github.com/andreazorzetto/trivy-premium-action)
-   - Handles the registry login, the scan and the SARIF upload to the Security tab
+1. **Registry integration.** In Aqua, go to **Workload Protection** →
+   **Administration** → **Integrations** → **Image Registries** and note the
+   name of your integration. The workflows use `Docker Hub`.
+2. **Scanner token.** Go to **Administration** → **Scanner Groups**, create a
+   group and copy its token.
+3. **GitHub secrets.** Under **Settings** → **Secrets and variables** →
+   **Actions**, add:
 
-2. **Docker Scanner** (`.github/workflows/trivy-docker-scan.yml`)
-   - Runs the scanner as a Docker container
-   - Pulls the scanner image from Aqua's registry
+   | Secret | Value |
+   | --- | --- |
+   | `AQUA_SERVER` | Your Aqua URL, for example `https://<ENVIRONMENT_ID>.cloud.aquasec.com` |
+   | `TOKEN` | The scanner token from step 2 |
+   | `AQUAREG_USER` | Username for `registry.aquasec.com` |
+   | `AQUAREG_PSWD` | Password for `registry.aquasec.com` |
 
-3. **CLI Scanner** (`.github/workflows/trivy-cli-scan.yml`)
-   - Downloads and runs the scanner as a standalone binary
-   - Useful for environments where Docker-in-Docker is not preferred
+4. **Workflow variables.** Check the `env:` block at the top of each workflow.
+   `IMAGE_REGISTRY_INTEGRATION` must match the integration name from step 1.
+   In the Docker and CLI workflows, `SCANNER_VERSION` is a pinned scanner
+   release, or `latest-saas` for the newest one.
 
-## Prerequisites
+The workflows run on every push and pull request to `main`.
 
-Before using these workflows, you need:
+## More
 
-1. **Aqua Platform Account**: Access to Aqua's SaaS platform or on-premises installation
-2. **Scanner Access**: Credentials to download Trivy Premium
-3. **GitHub Repository**: With Actions enabled
-4. **Docker Hub Integration**: Configured in your Aqua platform (or modify for your registry)
+- [Trivy Premium action](https://github.com/andreazorzetto/trivy-premium-action): all inputs and options
+- [Scanner command line reference](https://docs.aquasec.com/saas/image-and-function-scanning/scanning-manually-with-cli/scanner-command-line-interface/)
+- [Aqua documentation](https://docs.aquasec.com) and [Aqua support](https://support.aquasec.com)
 
-## Configuration Steps
-
-### 1. Configure Aqua Platform
-
-1. Log into your Aqua platform
-2. Navigate to **Workloads Protection** → **Administration** → **Integrations** → **Image Registries**
-3. Add a Registry integration
-4. Note the exact integration name - this must match `IMAGE_REGISTRY_INTEGRATION` in the workflows
-
-### 2. Generate Authentication Token
-
-1. In Aqua platform, go to **Workloads Protection** → **Administration** → **Scanner Groups**
-2. Create a new access CLI group
-3. Copy the generated token
-
-### 3. Configure GitHub Secrets
-
-Add the following secrets to your GitHub repository:
-
-| Secret Name | Description | Example |
-|------------|-------------|---------|
-| `AQUA_SERVER` | Your Aqua platform URL | `https://c1fae5dxxx.cloud.aquasec.com` |
-| `TOKEN` | Aqua access token (from step 2) | `xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx` |
-| `AQUAREG_USER` | Username for registry.aquasec.com | Required only if scanner image not already mirrored |
-| `AQUAREG_PSWD` | Password for registry.aquasec.com | Required only if scanner image not already mirrored |
-
-To add secrets:
-1. Go to your repository → **Settings** → **Secrets and variables** → **Actions**
-2. Click **New repository secret**
-3. Add each secret with its name and value
-
-### 4. Verify Workflow Variables
-
-The Docker and CLI workflows use these environment variables:
-
-```yaml
-env:
-  IMAGE_NAME: "demo-local-build"           # Your image name
-  SCANNER_VERSION: "latest-saas"           # Scanner version
-  IMAGE_REGISTRY_INTEGRATION: "Docker Hub" # Must match Aqua integration name
-```
-
-Ensure `IMAGE_REGISTRY_INTEGRATION` exactly matches the name of your registry integration in Aqua.
-
-## Usage
-
-### Running the Workflows
-
-The workflows trigger definition is in the action and runs automatically on, unless modified:
-- Push to `main` branch
-- Pull requests to `main` branch
-
-
-### What the example Workflows Do
-
-1. **Build**: Creates a Docker image from Dockerfile
-2. **Scan**: Analyzes the image for:
-   - Vulnerabilities (CVEs)
-   - Compliance issues
-   - License violations
-   - Sensitive data
-3. **Register**: If compliant, registers the image with Aqua
-4. **Report**: Outputs text scan results to the workflow logs
-
-
-## Customization
-
-### Scanner Options
-
-Find all the common scanner flags and documentation in the official Aqua Docs → [scanner-command-line-interface](https://docs.aquasec.com/saas/image-and-function-scanning/scanning-manually-with-cli/scanner-command-line-interface/)
-
-
-### Scanner Versions
-
-- `latest-saas`: Always uses the latest scanner version (recommended for SaaS)
-- Specific version (e.g., `2405.22.9`): Pins to a specific release
-
-## Support
-
-- **Aqua Documentation**: [docs.aquasec.com](https://docs.aquasec.com)
-- **Aqua Support**: [support.aquasec.com](https://support.aquasec.com)
-
-
-## License
-
-This demo repository is provided as-is for demonstration purposes.
+This repository is a demo, provided as is.
