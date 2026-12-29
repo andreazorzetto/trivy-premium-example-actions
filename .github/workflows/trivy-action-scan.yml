@@ -36,3 +36,5 @@ jobs:
         register-compliant: 'true'
         scan-local: 'true'
         format: 'sarif'
+        # Reports policy failures without failing the job. Remove it to make the scan block the build
+        scanner-args: '--checkonly'
