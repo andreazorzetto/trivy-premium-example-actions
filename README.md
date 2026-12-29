@@ -10,8 +10,10 @@ scans it, and registers it in Aqua if it complies with your assurance policies.
 | [`trivy-docker-scan.yml`](.github/workflows/trivy-docker-scan.yml) | The scanner image, with `docker run` |
 | [`trivy-cli-scan.yml`](.github/workflows/trivy-cli-scan.yml) | The scanner binary, downloaded in the job |
 
-The demo image includes dependencies with known vulnerabilities, so expect the
-scan to fail when your policies block them. That is the demo working.
+The demo image includes dependencies with known vulnerabilities, so the scans
+have findings to show. The workflows pass `--checkonly`, which reports an
+image that fails your assurance policies without failing the job. Remove the
+flag to make the scan block the build, which is what a real pipeline wants.
 
 ## Setup
 
