@@ -1,6 +1,6 @@
 # Aqua Security Trivy Premium GitHub Actions Demo
 
-This repository demonstrates how to integrate Aqua Security's Trivy Premium into GitHub Actions workflows. It provides two implementation approaches: Docker-based and CLI-based scanning.
+This repository demonstrates how to integrate Aqua Security's Trivy Premium into GitHub Actions workflows. It provides three implementation approaches: the Trivy Premium action, Docker-based and CLI-based scanning.
 
 ## Overview
 
@@ -8,11 +8,15 @@ The workflows in this repository scan Docker images for vulnerabilities and comp
 
 ### Available Workflows
 
-1. **Docker Scanner** (`.github/workflows/trivy-docker-scan.yml`)
+1. **Trivy Premium Action** (`.github/workflows/trivy-action-scan.yml`)
+   - Uses [`andreazorzetto/trivy-premium-action@v2`](https://github.com/andreazorzetto/trivy-premium-action)
+   - Handles the registry login, the scan and the SARIF upload to the Security tab
+
+2. **Docker Scanner** (`.github/workflows/trivy-docker-scan.yml`)
    - Runs the scanner as a Docker container
    - Pulls the scanner image from Aqua's registry
 
-2. **CLI Scanner** (`.github/workflows/trivy-cli-scan.yml`)
+3. **CLI Scanner** (`.github/workflows/trivy-cli-scan.yml`)
    - Downloads and runs the scanner as a standalone binary
    - Useful for environments where Docker-in-Docker is not preferred
 
@@ -58,12 +62,12 @@ To add secrets:
 
 ### 4. Verify Workflow Variables
 
-Both workflows use these environment variables:
+The Docker and CLI workflows use these environment variables:
 
 ```yaml
 env:
   IMAGE_NAME: "demo-local-build"           # Your image name
-  SCANNER_VERSION: "saas-latest"           # Scanner version
+  SCANNER_VERSION: "latest-saas"           # Scanner version
   IMAGE_REGISTRY_INTEGRATION: "Docker Hub" # Must match Aqua integration name
 ```
 
@@ -99,7 +103,7 @@ Find all the common scanner flags and documentation in the official Aqua Docs â†
 
 ### Scanner Versions
 
-- `saas-latest`: Always uses the latest scanner version (recommended for SaaS)
+- `latest-saas`: Always uses the latest scanner version (recommended for SaaS)
 - Specific version (e.g., `2405.22.9`): Pins to a specific release
 
 ## Support

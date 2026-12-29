@@ -13,6 +13,10 @@ env:
 jobs:
   build-and-scan:
     runs-on: ubuntu-latest
+    # The action uploads the SARIF report to the Security tab
+    permissions:
+      contents: read
+      security-events: write
 
     steps:
     - uses: actions/checkout@v4
@@ -21,7 +25,7 @@ jobs:
       run: docker build . --file Dockerfile --tag ${{ env.IMAGE_NAME }}:${{ github.sha }}
 
     - name: Scan with Aqua Security
-      uses: andreazorzetto/trivy-premium-action@v1
+      uses: andreazorzetto/trivy-premium-action@v2
       with:
         aqua-registry-username: ${{ secrets.AQUAREG_USER }}
         aqua-registry-password: ${{ secrets.AQUAREG_PSWD }}
