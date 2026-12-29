@@ -40,4 +40,4 @@ jobs:
 
 
     - name: Tag and Push to Registry
-      run: pass
+      run: echo "Tag and push the image to your registry here"

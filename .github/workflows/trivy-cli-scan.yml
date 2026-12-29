@@ -43,4 +43,4 @@ jobs:
       run: ./scannercli scan -n -H ${{ secrets.AQUA_SERVER }} -A ${{ secrets.TOKEN }} --checkonly --local --text --register-compliant --registry "$IMAGE_REGISTRY_INTEGRATION" $IMAGE_NAME:${{ github.sha }}
 
     - name: Tag and Push to Registry
-      run: pass
+      run: echo "Tag and push the image to your registry here"
