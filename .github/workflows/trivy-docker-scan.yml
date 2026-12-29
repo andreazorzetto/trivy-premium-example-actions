@@ -9,7 +9,7 @@ on:
 env:
   IMAGE_NAME: "andreazorzetto/demo-trivy-scan"
 
-  # Specific scanner tag or saas-latest
+  # Specific scanner tag or latest-saas
   SCANNER_VERSION: "2506.2.10"
 
   # Registry name as configured in Aqua integrations
